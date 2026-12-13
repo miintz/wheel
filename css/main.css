@@ -128,7 +128,7 @@ header {
 
 .gothic-title {
 	font-family: 'UnifrakturCook', cursive;
-	font-size: clamp(2.6rem, 8vw, 5.2rem);
+	font-size: clamp(2.0rem, 8vw, 4.2rem);
 	color: var(--amber);
 	letter-spacing: 0.04em;
 	line-height: 0.95;
