@@ -22,7 +22,7 @@ function loadState() {
 				localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
 				history.replaceState(null, '', window.location.pathname);
 				history.replaceState(null, document.title, window.location.pathname + window.location.search);
-				return parsed;
+				return sanitizeState(parsed);
 			}
 		} catch (err) {
 			console.warn('Invalid share hash:', err);
@@ -36,6 +36,32 @@ function loadState() {
 		console.error('Failed reading localStorage:', err);
 	}
 	return structuredClone(DEFAULT_STATE);
+}
+
+function sanitizeState(input) {
+  if (!input || typeof input !== 'object' || !Array.isArray(input.recipes)) return null;
+  return {
+    recipes: input.recipes.slice(0, 100).map((r) => ({
+      id: String(r?.id || crypto.randomUUID()),
+      name: String(r?.name || 'Untitled').slice(0, 120),
+      url: safeUrl(r?.url || r?.link || ''),
+      color: ['amber', 'copper', 'crimson', 'sage', 'slate'].includes(r?.color) ? r.color : 'amber',
+      open: Boolean(r?.open),
+      ingredients: Array.isArray(r?.ingredients) ? r.ingredients.slice(0, 300) : [],
+      steps: Array.isArray(r?.steps) ? r.steps.map((s) => String(s)).slice(0, 200) : []
+    })),
+    generalItems: Array.isArray(input.generalItems) ? input.generalItems.slice(0, 300) : []
+  };
+}
+
+function safeUrl(raw) {
+  if (!raw) return '';
+  try {
+    const parsed = new URL(String(raw).trim());
+    return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+  } catch {
+    return '';
+  }
 }
 
 function saveState() {
