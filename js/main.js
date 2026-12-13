@@ -19,7 +19,7 @@ function loadState() {
 			const json = decodeURIComponent(escape(atob(encoded)));
 			const parsed = JSON.parse(json);
 			if (parsed && Array.isArray(parsed.recipes)) {
-				if (confirm('Shared Christmas ledger detected in URL. Load it into your local storage?')) {
+				if (confirm('Shared ledger detected in URL. Load it into your local storage?')) {
 					localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
 					history.replaceState(null, '', window.location.pathname);
 					return parsed;
@@ -72,8 +72,8 @@ function render() {
 
 	let totalItems = 0;
 	let checkedItems = 0;
-
 	state.recipes.forEach(r => {
+		r.steps = Array.isArray(r.steps) ? r.steps : []
 		r.ingredients.forEach(i => {
 			totalItems++;
 			if (i.have) checkedItems++;
@@ -112,43 +112,44 @@ function renderAccordionView(container) {
 		const recipeUrl = recipe.url || recipe.link || '';
 
 		card.innerHTML = `
-					  <div class="recipe-header">
-					    <div class="recipe-title-group">
-					      <span class="chevron">▶</span>
-					      <span class="recipe-name">${escapeHtml(recipe.name)}</span>
-					      <span class="recipe-badge">${doneCount}/${recipe.ingredients.length}</span>
-					      ${recipeUrl ? `<a class="ing-link" href="${escapeHtml(recipeUrl)}" target="_blank" rel="noopener">↗</a>` : ''}
-					    </div>
-					    <div class="recipe-actions">
-					      <button type="button" class="btn btn-sm" data-move="-1" ${idx === 0 ? 'disabled' : ''} title="Move up">↑</button>
-					      <button type="button" class="btn btn-sm" data-move="1" ${idx === state.recipes.length - 1 ? 'disabled' : ''} title="Move down">↓</button>
-					      <button type="button" class="btn btn-sm btn-amber" data-edit="${recipe.id}">Edit Grid</button>
-					      <button type="button" class="btn btn-sm btn-danger" data-del="${recipe.id}">✕</button>
-					      <select class="course-color-select" data-color-select="${recipe.id}" aria-label="Course color">
-						<option value="amber" ${recipe.color === 'amber' ? 'selected' : ''}>Amber</option>
-						<option value="copper" ${recipe.color === 'copper' ? 'selected' : ''}>Copper</option>
-						<option value="crimson" ${recipe.color === 'crimson' ? 'selected' : ''}>Crimson</option>
-						<option value="sage" ${recipe.color === 'sage' ? 'selected' : ''}>Sage</option>
-						<option value="slate" ${recipe.color === 'slate' ? 'selected' : ''}>Slate</option>
-					      </select>
-					    </div>
-					  </div>
-					  <div class="recipe-body">
-					    ${
-						    matchingIngs.length === 0
-							    ? `<p class="empty-hint">No visible ingredients. Click "Edit Grid" to add items.</p>`
-							    : matchingIngs.map((ing) => `
-						    <div class="ing-row ${ing.have ? 'checked' : ''}">
-						      <input type="checkbox" class="ing-check" data-rid="${recipe.id}" data-iid="${ing.id}" ${ing.have ? 'checked' : ''} />
-						      <span class="ing-name">${escapeHtml(ing.name)}</span>
-						      <span class="ing-qty">${escapeHtml(ing.amount ?? '')}</span>
-						      <span class="ing-unit">${escapeHtml(ing.unit ?? '')}</span>
-						      ${ing.link ? `<a class="ing-link" href="${escapeHtml(ing.link)}" target="_blank" rel="noopener">↗</a>` : '<span></span>'}
-						    </div>
-						  `).join('')
-					    }
-					  </div>
-					`;
+		  <div class="recipe-header">
+		    <div class="recipe-title-group">
+		      <span class="chevron">▶</span>
+		      <span class="recipe-name">${escapeHtml(recipe.name)}</span>
+		      <span class="recipe-badge">${doneCount}/${recipe.ingredients.length}</span>
+		      ${recipeUrl ? `<a class="ing-link" href="${escapeHtml(recipeUrl)}" target="_blank" rel="noopener">↗</a>` : ''}
+		    </div>
+		    <div class="recipe-actions">
+		      <button type="button" class="btn btn-sm" data-move="-1" ${idx === 0 ? 'disabled' : ''} title="Move up">↑</button>
+		      <button type="button" class="btn btn-sm" data-move="1" ${idx === state.recipes.length - 1 ? 'disabled' : ''} title="Move down">↓</button>
+		      <button type="button" class="btn btn-sm btn-amber" data-edit="${recipe.id}">Edit Grid</button>
+		     <button type="button" class="btn btn-sm" data-steps="${recipe.id}">Edit Steps</button>
+		     <button type="button" class="btn btn-sm btn-danger" data-del="${recipe.id}">✕</button>
+		      <select class="course-color-select" data-color-select="${recipe.id}" aria-label="Course color">
+			<option value="amber" ${recipe.color === 'amber' ? 'selected' : ''}>Amber</option>
+			<option value="copper" ${recipe.color === 'copper' ? 'selected' : ''}>Copper</option>
+			<option value="crimson" ${recipe.color === 'crimson' ? 'selected' : ''}>Crimson</option>
+			<option value="sage" ${recipe.color === 'sage' ? 'selected' : ''}>Sage</option>
+			<option value="slate" ${recipe.color === 'slate' ? 'selected' : ''}>Slate</option>
+		      </select>
+		    </div>
+		  </div>
+		  <div class="recipe-body">
+		    ${
+			    matchingIngs.length === 0
+				    ? `<p class="empty-hint">No visible ingredients. Click "Edit Grid" to add items.</p>`
+				    : matchingIngs.map((ing) => `
+			    <div class="ing-row ${ing.have ? 'checked' : ''}">
+			      <input type="checkbox" class="ing-check" data-rid="${recipe.id}" data-iid="${ing.id}" ${ing.have ? 'checked' : ''} />
+			      <span class="ing-name">${escapeHtml(ing.name)}</span>
+			      <span class="ing-qty">${escapeHtml(ing.amount ?? '')}</span>
+			      <span class="ing-unit">${escapeHtml(ing.unit ?? '')}</span>
+			      ${ing.link ? `<a class="ing-link" href="${escapeHtml(ing.link)}" target="_blank" rel="noopener">↗</a>` : '<span></span>'}
+			    </div>
+			  `).join('')
+		    }
+		  </div>
+		`;
 
 		card.querySelector('[data-color-select]').addEventListener('change', (e) => {
 			recipe.color = e.target.value;
@@ -188,6 +189,13 @@ function renderAccordionView(container) {
 				saveState();
 			});
 		});
+
+		// edit steps
+		card.querySelector('[data-steps]').addEventListener('click', (e) => {
+			e.stopPropagation();
+			openStepsModal(recipe.id);
+		});
+
 
 		container.appendChild(card);
 	});
@@ -246,29 +254,29 @@ function renderMasterView(container) {
 		const refData = encodeURIComponent(JSON.stringify(item.refs));
 
 		rowsHtml += `
-					  <div class="ing-row ${item.allHave ? 'checked' : ''}">
-					    <input type="checkbox" class="ing-check master-check" data-refs="${refData}" ${item.allHave ? 'checked' : ''} />
-					    <div>
-					      <span class="ing-name">${escapeHtml(item.displayName)}</span>
-					      <span class="source-tags">${[...item.sources].map(escapeHtml).join(' + ')}</span>
-					    </div>
-					    <span class="ing-qty">${formatted.amount || ''}</span>
-					    <span class="ing-unit">${escapeHtml(formatted.unit)}</span>
-					    ${item.link ? `<a class="ing-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener">↗</a>` : `<span></span>`}
-					  </div>
-					`;
+		  <div class="ing-row ${item.allHave ? 'checked' : ''}">
+		    <input type="checkbox" class="ing-check master-check" data-refs="${refData}" ${item.allHave ? 'checked' : ''} />
+		    <div>
+		      <span class="ing-name">${escapeHtml(item.displayName)}</span>
+		      <span class="source-tags">${[...item.sources].map(escapeHtml).join(' + ')}</span>
+		    </div>
+		    <span class="ing-qty">${formatted.amount || ''}</span>
+		    <span class="ing-unit">${escapeHtml(formatted.unit)}</span>
+		    ${item.link ? `<a class="ing-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener">↗</a>` : `<span></span>`}
+		  </div>
+		`;
 	});
 
 	card.innerHTML = `
-					<div class="recipe-header" style="cursor:default">
-					  <div class="recipe-title-group">
-					    <span class="recipe-name">MASTER SUPERMARKET MANIFEST (AGGREGATED)</span>
-					  </div>
-					</div>
-					<div class="recipe-body">
-					  ${rowsHtml || `<p class="empty-hint">Nothing left to acquire.</p>`}
-					</div>
-				      `;
+		<div class="recipe-header" style="cursor:default">
+		  <div class="recipe-title-group">
+		    <span class="recipe-name">MASTER SUPERMARKET MANIFEST (AGGREGATED)</span>
+		  </div>
+		</div>
+		<div class="recipe-body">
+		  ${rowsHtml || `<p class="empty-hint">Nothing left to acquire.</p>`}
+		</div>
+	      `;
 
 	card.querySelectorAll('.master-check').forEach(cb => {
 		cb.addEventListener('change', (e) => {
@@ -303,6 +311,11 @@ function closeModal() {
 	activeEditRecipeId = null;
 }
 
+function closeStepsModal() {
+	document.getElementById('steps-modal').classList.remove('active');
+	activeEditRecipeId = null;
+}
+
 function addDraftRow() {
 	draftIngredients.push({
 		id: crypto.randomUUID(),
@@ -333,13 +346,13 @@ function renderModalRows() {
 		const row = document.createElement('div');
 		row.className = 'sheet-row';
 		row.innerHTML = `
-					  <input type="checkbox" class="ing-check" ${item.have ? 'checked' : ''} />
-					  <input type="text" class="sheet-input col-name ${isDup ? 'duplicate-warn' : ''}" placeholder="Ingredient name" value="${escapeHtml(item.name)}" />
-					  <input type="number" step="any" class="sheet-input col-amt" placeholder="0" value="${item.amount}" />
-					  <input type="text" list="unit-suggestions" class="sheet-input col-unit" placeholder="unit" value="${escapeHtml(item.unit)}" />
-					  <input type="url" class="sheet-input col-link" placeholder="https://..." value="${escapeHtml(item.link)}" />
-					  <button type="button" class="btn btn-sm btn-danger col-del">✕</button>
-					`;
+			  <input type="checkbox" class="ing-check" ${item.have ? 'checked' : ''} />
+			  <input type="text" class="sheet-input col-name ${isDup ? 'duplicate-warn' : ''}" placeholder="Ingredient name" value="${escapeHtml(item.name)}" />
+			  <input type="number" step="any" class="sheet-input col-amt" placeholder="0" value="${item.amount}" />
+			  <input type="text" list="unit-suggestions" class="sheet-input col-unit" placeholder="unit" value="${escapeHtml(item.unit)}" />
+			  <input type="url" class="sheet-input col-link" placeholder="https://..." value="${escapeHtml(item.link)}" />
+			  <button type="button" class="btn btn-sm btn-danger col-del">✕</button>
+			`;
 
 		row.querySelector('.ing-check').addEventListener('change', e => item.have = e.target.checked);
 		row.querySelector('.col-name').addEventListener('input', e => {
@@ -435,7 +448,6 @@ document.getElementById('save-modal-btn').addEventListener('click', () => {
 	closeModal();
 });
 
-document.getElementById('close-modal-btn').addEventListener('click', closeModal);
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
 document.getElementById('search-input').addEventListener('input', (e) => {
@@ -538,9 +550,68 @@ document.getElementById('clear-storage-btn').addEventListener('click', () => {
 	if (!confirmed) return;
 
 	localStorage.removeItem(STORAGE_KEY);
-	state = { recipes: [], generalItems: [] };
+	state = { steps:[], recipes: [], generalItems: [] };
 	render();
 });
+let activeStepsRecipeId = null;
+let draftSteps = [];
+
+function openStepsModal(recipeId) {
+	const recipe = state.recipes.find((r) => r.id === recipeId);
+	if (!recipe) return;
+	activeStepsRecipeId = recipeId;
+	draftSteps = Array.isArray(recipe.steps) ? [...recipe.steps] : [];
+	if (draftSteps.length === 0) draftSteps.push('');
+
+	document.getElementById('steps-modal-title').textContent = `STEPS // ${recipe.name.toUpperCase()}`;
+	document.getElementById('steps-modal').classList.add('active');
+	renderStepsRows();
+}
+
+function renderStepsRows() {
+	const container = document.getElementById('steps-rows');
+	container.innerHTML = '';
+
+	draftSteps.forEach((stepText, idx) => {
+		const row = document.createElement('div');
+		row.style.cssText = 'display:grid;grid-template-columns:28px minmax(0,1fr) 36px;gap:0.5rem;align-items:start;margin-bottom:0.55rem;';
+		row.innerHTML = `
+      <span style="font-family:'JetBrains Mono',monospace;color:var(--amber);padding-top:0.4rem;">${idx + 1}.</span>
+      <textarea class="sheet-input" rows="2" placeholder="Write step instruction...">${escapeHtml(stepText)}</textarea>
+      <button type="button" class="btn btn-sm btn-danger" title="Remove step">✕</button>
+    `;
+
+		row.querySelector('textarea').addEventListener('input', (e) => {
+			draftSteps[idx] = e.target.value;
+		});
+
+		row.querySelector('button').addEventListener('click', () => {
+			draftSteps.splice(idx, 1);
+			renderStepsRows();
+		});
+
+		container.appendChild(row);
+	});
+}
+
+document.getElementById('add-step-row-btn').addEventListener('click', () => {
+	draftSteps.push('');
+	renderStepsRows();
+	document.querySelector('#steps-rows textarea:last-of-type')?.focus();
+});
+
+document.getElementById('save-steps-btn').addEventListener('click', () => {
+	const recipe = state.recipes.find((r) => r.id === activeStepsRecipeId);
+	if (recipe) {
+		recipe.steps = draftSteps.map((s) => s.trim()).filter(Boolean);
+		saveState();
+	}
+	document.getElementById('steps-modal').classList.remove('active');
+	activeStepsRecipeId = null;
+});
+
+document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+document.getElementById('close-steps-btn').addEventListener('click', closeStepsModal);
 
 // Initial Render
 render();
