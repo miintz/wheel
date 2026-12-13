@@ -19,11 +19,10 @@ function loadState() {
 			const json = decodeURIComponent(escape(atob(encoded)));
 			const parsed = JSON.parse(json);
 			if (parsed && Array.isArray(parsed.recipes)) {
-				if (confirm('Shared ledger detected in URL. Load it into your local storage?')) {
-					localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-					history.replaceState(null, '', window.location.pathname);
-					return parsed;
-				}
+				localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+				history.replaceState(null, '', window.location.pathname);
+				history.replaceState(null, document.title, window.location.pathname + window.location.search);
+				return parsed;
 			}
 		} catch (err) {
 			console.warn('Invalid share hash:', err);
