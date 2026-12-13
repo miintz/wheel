@@ -660,6 +660,39 @@
       .sheet-row .col-link { grid-column: 2 / 3; }
       .sheet-row .col-notes {grid-column: 2 / 5; }
     }
+
+    .recipe-card[data-accent="amber"] {
+  --course-accent: #f59e0b;
+  --course-wash: rgba(245, 158, 11, 0.06);
+}
+
+.recipe-card[data-accent="copper"] {
+  --course-accent: #ea580c;
+  --course-wash: rgba(234, 88, 12, 0.06);
+}
+
+.recipe-card[data-accent="crimson"] {
+  --course-accent: #dc2626;
+  --course-wash: rgba(220, 38, 38, 0.06);
+}
+
+.recipe-card[data-accent="sage"] {
+  --course-accent: #84cc16;
+  --course-wash: rgba(132, 204, 22, 0.05);
+}
+
+.recipe-card[data-accent="slate"] {
+  --course-accent: #94a3b8;
+  --course-wash: rgba(148, 163, 184, 0.05);
+}
+
+.recipe-card {
+  border-left: 3px solid var(--course-accent, var(--amber));
+}
+
+.recipe-card.open .recipe-header {
+  background: var(--course-wash);
+}
   </style>
 </head>
 <body>
@@ -879,7 +912,7 @@
     function renderAccordionView(container) {
       const q = searchQuery.toLowerCase();
 
-      state.recipes.forEach(recipe => {
+      state.recipes.forEach((recipe, idx) => {
         const matchingIngs = recipe.ingredients.filter(ing => {
           if (hideChecked && ing.have) return false;
           if (!q) return true;
@@ -890,36 +923,61 @@
 
         const doneCount = recipe.ingredients.filter(i => i.have).length;
         const card = document.createElement('article');
+	card.dataset.accent = recipe.color || 'amber';
         card.className = `recipe-card ${recipe.open ? 'open' : ''}`;
 
-        card.innerHTML = `
-          <div class="recipe-header">
-            <div class="recipe-title-group">
-              <span class="chevron">▶</span>
-              <span class="recipe-name">${escapeHtml(recipe.name)}</span>
-              <span class="recipe-badge">${doneCount}/${recipe.ingredients.length}</span>
-	      ${recipe.link ? `<a class="ing-link" href="${escapeHtml(recipe.link)}" target="_blank" rel="noopener">↗</a>` : `<span></span>`}
+        const recipeUrl = recipe.url || recipe.link || '';
+
+card.innerHTML = `
+  <div class="recipe-header">
+    <div class="recipe-title-group">
+      <span class="chevron">▶</span>
+      <span class="recipe-name">${escapeHtml(recipe.name)}</span>
+      <span class="recipe-badge">${doneCount}/${recipe.ingredients.length}</span>
+      ${recipeUrl ? `<a class="ing-link" href="${escapeHtml(recipeUrl)}" target="_blank" rel="noopener">↗</a>` : ''}
+    </div>
+    <div class="recipe-actions">
+      <button type="button" class="btn btn-sm" data-move="-1" ${idx === 0 ? 'disabled' : ''} title="Move up">↑</button>
+      <button type="button" class="btn btn-sm" data-move="1" ${idx === state.recipes.length - 1 ? 'disabled' : ''} title="Move down">↓</button>
+      <button type="button" class="btn btn-sm btn-amber" data-edit="${recipe.id}">Edit Grid</button>
+      <button type="button" class="btn btn-sm btn-danger" data-del="${recipe.id}">✕</button>
+      <select class="course-color-select" data-color-select="${recipe.id}" aria-label="Course color">
+        <option value="amber" ${recipe.color === 'amber' ? 'selected' : ''}>Amber</option>
+        <option value="copper" ${recipe.color === 'copper' ? 'selected' : ''}>Copper</option>
+        <option value="crimson" ${recipe.color === 'crimson' ? 'selected' : ''}>Crimson</option>
+        <option value="sage" ${recipe.color === 'sage' ? 'selected' : ''}>Sage</option>
+        <option value="slate" ${recipe.color === 'slate' ? 'selected' : ''}>Slate</option>
+      </select>
+    </div>
+  </div>
+  <div class="recipe-body">
+    ${
+      matchingIngs.length === 0
+        ? `<p class="empty-hint">No visible ingredients. Click "Edit Grid" to add items.</p>`
+        : matchingIngs.map((ing) => `
+            <div class="ing-row ${ing.have ? 'checked' : ''}">
+              <input type="checkbox" class="ing-check" data-rid="${recipe.id}" data-iid="${ing.id}" ${ing.have ? 'checked' : ''} />
+              <span class="ing-name">${escapeHtml(ing.name)}</span>
+              <span class="ing-qty">${escapeHtml(ing.amount ?? '')}</span>
+              <span class="ing-unit">${escapeHtml(ing.unit ?? '')}</span>
+              ${ing.link ? `<a class="ing-link" href="${escapeHtml(ing.link)}" target="_blank" rel="noopener">↗</a>` : '<span></span>'}
             </div>
-            <div class="recipe-actions">
-              <button class="btn btn-sm btn-amber" data-edit="${recipe.id}">Edit Grid</button>
-              <button class="btn btn-sm btn-danger" data-del="${recipe.id}">✕</button>
-            </div>
-          </div>
-          <div class="recipe-body">
-            ${matchingIngs.length === 0
-              ? `<p class="empty-hint">No visible ingredients. Click "Edit Grid" to add items.</p>`
-              : matchingIngs.map(ing => `
-                <div class="ing-row ${ing.have ? 'checked' : ''}">
-                  <input type="checkbox" class="ing-check" data-rid="${recipe.id}" data-iid="${ing.id}" ${ing.have ? 'checked' : ''} />
-                  <span class="ing-name">${escapeHtml(ing.name)}</span>
-                  <span class="ing-qty">${ing.amount || ''}</span>
-                  <span class="ing-unit">${escapeHtml(ing.unit)}</span>
-                  ${ing.link ? `<a class="ing-link" href="${escapeHtml(ing.link)}" target="_blank" rel="noopener">↗</a>` : `<span></span>`}
-                </div>
-              `).join('')
-            }
-          </div>
-        `;
+          `).join('')
+    }
+  </div>
+`;
+
+	card.querySelector('[data-color-select]').addEventListener('change', (e) => {
+	  recipe.color = e.target.value;
+	  saveState();
+	});
+
+
+	      card.querySelectorAll('[data-move]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    moveRecipe(idx, Number(btn.dataset.move));
+  });
+});
 
         // Toggle accordion open/close
         card.querySelector('.recipe-header').addEventListener('click', (e) => {
@@ -951,6 +1009,16 @@
         container.appendChild(card);
       });
     }
+
+function moveRecipe(index, delta) {
+  const targetIndex = index + delta;
+  if (targetIndex < 0 || targetIndex >= state.recipes.length) return;
+
+  const [moved] = state.recipes.splice(index, 1);
+  state.recipes.splice(targetIndex, 0, moved);
+  saveState();
+}
+
 
     function renderMasterView(container) {
       const grouped = new Map();
@@ -1158,8 +1226,8 @@
 			    id: crypto.randomUUID(), 
 			    name,
 			    link: recipeUrl,
-			    open: 
-			    true, 
+			    open: true, 
+			    color: 'amber', // 'amber' | 'copper' | 'crimson' | 'sage' | 'slate'
 			    ingredients: []
 		  };
 
