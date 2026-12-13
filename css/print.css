@@ -1,0 +1,104 @@
+@media print {
+  /* Strip dark chrome, starfield, telemetry, and interactive controls */
+  .noise-bg,
+  .vignette,
+  #kosmos-firmament,
+  #kosmos-telemetry,
+  .toolbar,
+  .toolbar-search,
+  .add-recipe-bar,
+  .recipe-actions,
+  .modal-backdrop,
+  .btn {
+    display: none !important;
+  }
+
+  /* Clean paper output */
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.4;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .app-shell {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  header {
+    text-align: left;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #111111;
+  }
+
+  .gothic-title {
+    color: #111111 !important;
+    text-shadow: none !important;
+    font-size: 26pt !important;
+  }
+
+  .subtitle {
+    color: #444444 !important;
+  }
+
+  /* Force accordions open on paper and avoid awkward page splits */
+  .recipe-card {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 1px solid #999999 !important;
+    border-left: 4px solid #111111 !important;
+    margin-bottom: 0.9rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .recipe-card .recipe-body {
+    display: block !important;
+    border-top: 1px solid #cccccc !important;
+    padding: 0.5rem 0.75rem !important;
+  }
+
+  .recipe-name {
+    color: #111111 !important;
+  }
+
+  .recipe-badge,
+  .ing-qty,
+  .ing-unit,
+  .shop-tag,
+  .ing-note,
+  .source-tags {
+    color: #222222 !important;
+    background: none !important;
+    border-color: #999999 !important;
+  }
+
+  .ing-row {
+    border-bottom: 1px solid #dddddd !important;
+    padding: 0.35rem 0 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ing-check {
+    appearance: auto !important;
+    border: 1px solid #111111 !important;
+  }
+
+  /* Show full URLs next to links on paper */
+  .ing-link::after {
+    content: " (" attr(href) ")";
+    font-size: 8.5pt;
+    color: #444444;
+    word-break: break-all;
+  }
+}
